@@ -27,7 +27,7 @@ init python:
     # Placeholder layer returned whenever a category has no active selection.
     EMPTY_IMAGE = Transform(
         Solid("#00000000"),
-        xysize=(doll_width, doll_height)
+        xysize=(DOLL_DATA.width, DOLL_DATA.height)
     )
 
     ################################################################################
@@ -53,12 +53,12 @@ init python:
             self._base_index = base_index         
             self._color_manager = color_manager if color_manager else ColorManager()
             self._asset_path = f"{self._priority} - {self.category_group.key} - {self.key}"
-            self._item_count = COUNT_LIST[self._asset_path]
+            self._item_count = DOLL_DATA.count_list[self._asset_path]
 
         def random_item(self):
             """
             Randomly select an available item and assign random colors
-            for active color channels.
+            for active color channel.
             """
             self._selected_index = renpy.random.randint(self._base_index, self._item_count - 1)
             self.color_manager.random_colors()
@@ -131,16 +131,16 @@ init python:
             to fit the preview area.
             """
             item_key = f"{self.key}_{index}.PNG"
-            keys_test = CROP_LIST.keys()
+            keys_test = DOLL_DATA.crop_list.keys()
             assert item_key in keys_test, f"{item_key} is not in crop_list.keys():\n{keys_test}"
                 
             # Expand the detected crop region to provide a more usable
             # thumbnail area around the item.
-            mean_x, mean_y, dev_x, dev_y = CROP_LIST[item_key]
+            mean_x, mean_y, dev_x, dev_y = DOLL_DATA.crop_list[item_key]
 
             MAGIC_NUMBER = 1.2
-            dev_x = round(min(MAGIC_NUMBER*max(dev_x, 1), doll_width))
-            dev_y = round(min(MAGIC_NUMBER*max(dev_y, 1), doll_height))
+            dev_x = round(min(MAGIC_NUMBER*max(dev_x, 1), DOLL_DATA.width))
+            dev_y = round(min(MAGIC_NUMBER*max(dev_y, 1), DOLL_DATA.height))
 
             x0 = max(int(mean_x - dev_x/2), 0)
             y0 = max(int(mean_y - dev_y/2), 0)

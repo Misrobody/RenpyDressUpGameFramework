@@ -16,7 +16,7 @@ init -200 python:
 
 define catalogue = Catalogue()
 define DRESSUP_GAP = 40
-define CONTROL_PANEL_WIDTH = config.screen_width - doll_width - DRESSUP_GAP
+define CONTROL_PANEL_WIDTH = config.screen_width - DOLL_DATA.width - DRESSUP_GAP
 
 ### Item Grid
 

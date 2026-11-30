@@ -402,7 +402,7 @@ screen control_panel():
 
 screen outfits_ui():
     add "dressup_background"
-    hbox spacing (config.screen_width - doll_width - ITEM_GRID_VIEWPORT_WIDTH)//2 :   
+    hbox spacing (config.screen_width - DOLL_DATA.width - ITEM_GRID_VIEWPORT_WIDTH)//2 :   
         use doll_panel()
         use control_panel()
         

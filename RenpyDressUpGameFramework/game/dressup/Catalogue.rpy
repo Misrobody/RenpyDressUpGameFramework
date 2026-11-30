@@ -52,8 +52,8 @@ init python:
 
     class Catalogue:
         def __init__(self):
-            self._current_category_key = DEFAULT_CATEGORY_KEY
-            self._current_group_key = DEFAULT_GROUPS_KEY
+            self._current_category_key = DOLL_CATEGORY_DATA.default_category
+            self._current_group_key = DOLL_CATEGORY_DATA.default_group
             self._initialize_categories()
 
         def _initialize_categories(self): 
@@ -82,7 +82,7 @@ init python:
                     reverse=True
                 )
 
-            for key, config in CATEGORY_CONFIG.items():
+            for key, config in DOLL_CATEGORY_DATA.category_config.items():
                 category = self._categories[key]
                 if "base_index" in config:
                     category.set_base_index(config["base_index"])
@@ -142,7 +142,7 @@ init python:
                 f"{config.name}"
                 f"{datetime.datetime.now():%Y%m%d%H%M%S}.jpg"
             )
-            renpy.render_to_file(self.get_doll(), filename, doll_width, doll_height)
+            renpy.render_to_file(self.get_doll(), filename, DOLL_DATA.width, DOLL_DATA.doll_height)
             full_path = os.path.join(config.basedir, filename)         
             self._show_message(
                 f"Your Character has been saved at:\n"
@@ -215,7 +215,7 @@ init python:
             """
             def build_composite():
                 return Transform(Composite(
-                    (doll_width, doll_height),
+                    (DOLL_DATA.width, DOLL_DATA.height),
                     *[
                         coord
                         for key in self._layer_order

@@ -31,22 +31,22 @@ init -50 python:
             base_blue=DEFAULT_COLORS[1], list_blue=DEFAULT_COLORS, active_blue=True
         ):
             bases  = {
-                CHANNELS[0]:locals()["base_" + CHANNELS[0]],
-                CHANNELS[1]:locals()["base_" + CHANNELS[1]],
-                CHANNELS[2]:locals()["base_" + CHANNELS[2]],
-                CHANNELS[3]:locals()["base_" + CHANNELS[3]]
+                DOLL_CATEGORY_DATA.channels[0]:locals()["base_" + DOLL_CATEGORY_DATA.channels[0]],
+                DOLL_CATEGORY_DATA.channels[1]:locals()["base_" + DOLL_CATEGORY_DATA.channels[1]],
+                DOLL_CATEGORY_DATA.channels[2]:locals()["base_" + DOLL_CATEGORY_DATA.channels[2]],
+                DOLL_CATEGORY_DATA.channels[3]:locals()["base_" + DOLL_CATEGORY_DATA.channels[3]]
             }
             lists  = {
-                CHANNELS[0]:locals()["list_" + CHANNELS[0]],
-                CHANNELS[1]:locals()["list_" + CHANNELS[1]],
-                CHANNELS[2]:locals()["list_" + CHANNELS[2]],
-                CHANNELS[3]:locals()["list_" + CHANNELS[3]]
+                DOLL_CATEGORY_DATA.channels[0]:locals()["list_" + DOLL_CATEGORY_DATA.channels[0]],
+                DOLL_CATEGORY_DATA.channels[1]:locals()["list_" + DOLL_CATEGORY_DATA.channels[1]],
+                DOLL_CATEGORY_DATA.channels[2]:locals()["list_" + DOLL_CATEGORY_DATA.channels[2]],
+                DOLL_CATEGORY_DATA.channels[3]:locals()["list_" + DOLL_CATEGORY_DATA.channels[3]]
             }
             active  = {
-                CHANNELS[0]:locals()["active_" + CHANNELS[0]],
-                CHANNELS[1]:locals()["active_" + CHANNELS[1]],
-                CHANNELS[2]:locals()["active_" + CHANNELS[2]],
-                CHANNELS[3]:locals()["active_" + CHANNELS[3]]
+                DOLL_CATEGORY_DATA.channels[0]:locals()["active_" + DOLL_CATEGORY_DATA.channels[0]],
+                DOLL_CATEGORY_DATA.channels[1]:locals()["active_" + DOLL_CATEGORY_DATA.channels[1]],
+                DOLL_CATEGORY_DATA.channels[2]:locals()["active_" + DOLL_CATEGORY_DATA.channels[2]],
+                DOLL_CATEGORY_DATA.channels[3]:locals()["active_" + DOLL_CATEGORY_DATA.channels[3]]
             }
 
             self._base_colors     = bases
@@ -55,12 +55,12 @@ init -50 python:
 
             self._pickers = {
                 ch: ColorPicker(PICKER_WIDTH, PICKER_HEIGHT, bases[ch])
-                for ch in CHANNELS
+                for ch in DOLL_CATEGORY_DATA.channels
             }
 
             self._color_swatches = {
                 ch: DynamicDisplayable(picker_color, picker=self._pickers[ch])
-                for ch in CHANNELS
+                for ch in DOLL_CATEGORY_DATA.channels
             }
 
             self.cur_color = 0
@@ -69,7 +69,7 @@ init -50 python:
             self.cur_color = i
 
         def cur_color_value(self):
-            return self.get_color(CHANNELS[self.cur_color + 1]).hexcode
+            return self.get_color(DOLL_CATEGORY_DATA.channels[self.cur_color + 1]).hexcode
 
         def cur_color_list(self):
             return self.get_active_color_lists()[self.cur_color]
@@ -81,7 +81,7 @@ init -50 python:
             return self.get_active_pickers()[self.cur_color]
 
         def _active(self):
-            return (ch for ch in CHANNELS if self._active_channels[ch])
+            return (ch for ch in DOLL_CATEGORY_DATA.channels if self._active_channels[ch])
 
         def random_colors(self):
             for ch in self._active():
@@ -105,20 +105,20 @@ init -50 python:
             return [(ch, self._color_lists[ch]) for ch in self._active()]
 
         def update_pickers(self):
-            for ch in CHANNELS:
+            for ch in DOLL_CATEGORY_DATA.channels:
                 self._pickers[ch].set_color(self._pickers[ch].color)
 
         def set_color(self, color, channel):
             self._pickers[channel].set_color(color)
 
         def reset_colors(self):
-            for ch in CHANNELS:
+            for ch in DOLL_CATEGORY_DATA.channels:
                 self._pickers[ch].set_color(self._base_colors[ch])
 
         def get_rgb_transform(self):
             shadow = "#130b00"
             kwargs = {}
-            for ch in CHANNELS:
+            for ch in DOLL_CATEGORY_DATA.channels:
                 kwargs[ch] = [self._pickers[ch].color, shadow]
                 kwargs[ch + "_thresh"] = [255, 0]
             return RGBColorize(**kwargs).transform
@@ -135,9 +135,9 @@ init -50 python:
         list_red=SKIN_COLORS,
         list_green=SKIN_COLORS,
         list_blue=SKIN_COLORS,
-        active_red=("red"==CHANNELS[1]),
-        active_blue=("blue"==CHANNELS[1]),
-        active_green=("green"==CHANNELS[1])
+        active_red=("red"==DOLL_CATEGORY_DATA.channels[1]),
+        active_blue=("blue"==DOLL_CATEGORY_DATA.channels[1]),
+        active_green=("green"==DOLL_CATEGORY_DATA.channels[1])
     )
     NO_COLOR_MANAGER = ColorManager(
         active_blue=False,

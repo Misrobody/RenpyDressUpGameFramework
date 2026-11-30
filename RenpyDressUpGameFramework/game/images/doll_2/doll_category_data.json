@@ -1,15 +1,13 @@
 {
-    "globals": {
-        "channels": [
-            "gray",
-            "green",
-            "blue",
-            "red"
-        ],
-        "skin_layer": "skin",
-        "default_category": "skin",
-        "default_group": "body"
-    },
+    "channels": [
+        "gray",
+        "green",
+        "blue",
+        "red"
+    ],
+    "skin_layer": "skin",
+    "default_category": "skin",
+    "default_group": "body",
     "category_config": {
         "skin": {
             "base_index": 0,
