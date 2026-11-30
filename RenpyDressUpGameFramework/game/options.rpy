@@ -31,14 +31,29 @@ define gui.show_name = True
 
 ## The version of the game.
 
-define config.version = "2.1"
+define config.version = "2.1.1"
 
 
 ## Text that is placed on the game's about screen. Place the text between the
 ## triple-quotes, and leave a blank line between paragraphs.
 
 define gui.about = _p("""
+Ren'Py Dress-Up Framework
+
+A modular plug-and-play character customization framework for Ren'Py.
+
+The framework automatically discovers clothing, hairstyles, accessories,
+facial features, and other character layers from a structured image set,
+allowing developers and artists to build customizable avatars with minimal
+setup. Metadata generation, layer ordering, asset management, color
+customization, and wardrobe navigation are handled automatically.
+
+Designed for both desktop and web deployments.
+
+Created by Misrobody.
+Based on assets and tools credited in the project documentation.
 """)
+
 
 
 ## A short name for the game used for executables and directories in the built
