@@ -4,8 +4,8 @@
 
 # Compiled script files. These are important for saving, and so should
 # be preserved by developer and build systems after the game has been released.
-/RenpyDressUpGameFramework/game/**/*.rpyc
-/RenpyDressUpGameFramework/game/**/*.rpymc
+#/RenpyDressUpGameFramework/game/**/*.rpyc
+#/RenpyDressUpGameFramework/game/**/*.rpymc
 
 # Files Ren'Py can generate.
 /RenpyDressUpGameFramework/game/**/*.bak
