@@ -26,7 +26,7 @@
 
 ## State variable for color menu picker screen
 ## Dictates whether the color list or color picker is shown
-define picker = False
+default picker = False
 
 ## Color Menu Buttons ##########################################################
 ##
@@ -37,28 +37,59 @@ define picker = False
 ## will be edited by either the palette view or free-form picker.
 
 screen color_menu_buttons(cm):
-    style_prefix "color_menu_buttons"
-    vbox:              
-        for i in range(len(cm.get_active_color_swatches())):
-            textbutton "Color [i+1]":
-                if cm.cur_color == i:
-                    at selected_effect
-                else:
-                    at hover_effect_main                  
-                action Function(cm.set_cur_color, i)
+    style_prefix "cmenu_buttons"
 
-style color_menu_buttons_button_text:
-    align(0.5, 0.5)
+    vbox:
+        for i in range(len(cm.get_active_color_swatches())):
+            button:
+                action [
+                    Function(cm.set_cur_color, i),
+                    SelectedIf(cm.cur_color == i)
+                ]
+
+                fixed:
+                    xysize (COLOR_MENU_COLOR_BUTTON_WIDTH, COLOR_MENU_COLOR_BUTTON_HEIGHT)
+
+                    # Background: responds to hover and selection.
+                    add "gui_bg" at hover_effect_category:
+                        xysize (COLOR_MENU_COLOR_BUTTON_WIDTH, COLOR_MENU_COLOR_BUTTON_HEIGHT)
+
+                    # Foreground: unaffected by the color transform.
+                    hbox:
+                        spacing 10
+                        xoffset 15
+                        align (.0, .5)
+
+                        frame:
+                            padding (3, 3, 3, 3)
+                            add cm.get_active_color_swatches()[i]:
+                                align (.5, .5)
+                                xysize (
+                                    int(2/3 * COLOR_MENU_COLOR_BUTTON_HEIGHT),
+                                    int(2/3 * COLOR_MENU_COLOR_BUTTON_HEIGHT)
+                                )
+
+                        text cm.get_active_pickers()[i].color.hexcode:
+                            style "cmenu_buttons_button_text"
+
+                        
+
+
+style cmenu_buttons_button_text:
+    align (0.5, 0.5)
     color gui.text_color
     size 30
 
-style color_menu_buttons_vbox:
+
+style cmenu_buttons_vbox:
     spacing COLOR_MENU_BUTTON_SPACING
 
-style color_menu_buttons_button:
+
+style cmenu_buttons_button:
     xsize COLOR_MENU_COLOR_BUTTON_WIDTH
     ysize COLOR_MENU_COLOR_BUTTON_HEIGHT
-    background "gui_bg"
+    background None
+    padding (0, 0, 0, 0)
 
 
 ## Color Menu Picker ###########################################################
@@ -110,12 +141,11 @@ screen color_menu_list(cm):
             for c in colors:
                 button: 
                     add Solid(c)
-                    action Function(cm.set_color, c, channel) 
-                        
-                    if c == cm.cur_color_value():
-                        at selected_effect
-                    else:
-                        at hover_effect_color
+                    action [
+                        Function(cm.set_color, c, channel) ,
+                        SelectedIf(c == cm.cur_color_value())
+                    ]
+                    at hover_effect_color
 
 style color_list_grid:
     spacing COLOR_LIST_SPACING  
@@ -138,12 +168,19 @@ style color_list_frame:
 ## Color Menu Toggle ###########################################################
 
 screen color_menu_toggle():
-    style_prefix "color_menu_toggle"
-    button at hover_effect_main:       
-        text "Mode" align(.5, .5) size 30
-        action ToggleVariable("picker", True)
+    style_prefix "cmenu_toggle"
+    vbox:
+        button at hover_effect_groups:
+            selected not picker   
+            text "Color List" align(.5, .5) size 30
+            action SetVariable("picker", False)     
 
-style color_menu_toggle_button:
+        button at hover_effect_groups:   
+            text "Color Picker" align(.5, .5) size 30
+            selected picker
+            action SetVariable("picker", True)          
+            
+style cmenu_toggle_button:
     background "gui_bg"
     xysize (COLOR_MENU_TOGGLE_WIDTH, COLOR_MENU_TOGGLE_HEIGHT) 
 
@@ -236,10 +273,11 @@ screen item_grid():
                 for i in range(0, catalogue.current_stock()):
                     button:
                         add catalogue.get_button(i) align(.5, .5)
-                        action Function(catalogue.current_category.toggle, i)
+                        action [
+                            Function(catalogue.current_category.toggle, i),
+                            SelectedIf(catalogue.current_item == i)
+                        ]
                         at hover_effect_clothes
-                        if catalogue.current_item == i:
-                            at selected_effect
 
 style item_grid_viewport:
     xsize ITEM_GRID_VIEWPORT_WIDTH
@@ -285,49 +323,59 @@ style item_grid_button:
 ## updates the item grid and color controls.
 
 screen category_bar():
-    style_prefix "category_bar"
-    vbox:              
+    style_prefix "cbar"
+    vbox:    
+        xoffset -9          
         hbox: # Groups          
             for k in catalogue.group_keys:
                 button: 
-                    text k.capitalize() style "category_bar_button_text"
-                    action Function(catalogue.set_current_group, k)
+                    text k.capitalize() style "cbar_group_button_text"
+                    action [
+                        Function(catalogue.set_current_group, k),
+                        SelectedIf(catalogue.current_group_key == k)
+                    ]
                     at hover_effect_groups
-                    if catalogue.current_group_key == k:
-                        at selected_effect
-                    style "category_bar_group_button"
+                    style "cbar_group_button"
         hbox: # Categories      
             for v in catalogue.current_categories():
                 button:  
-                    text "[v]" style "category_bar_button_text"        
-                    action Function(catalogue.set_current_category, v.key)
+                    text "[v]" style "cbar_category_button_text"        
+                    action [
+                        Function(catalogue.set_current_category, v.key),
+                        SelectedIf(catalogue._current_category_key == v.key)
+                    ]
                     at hover_effect_category
-                    if catalogue._current_category_key == v.key:
-                        at selected_effect
-                    style "category_bar_category_button"
+                    style "cbar_category_button"
 
-style category_bar_vbox:
-    spacing CATEGORY_BUTTON_BAR_SPACING
+style cbar_vbox:
+    spacing dressup.cbar.vertical_spacing
+    align dressup.cbar.vertical_align
 
-style category_bar_hbox:
-    spacing CATEGORY_BUTTON_BUTTON_SPACING
+style cbar_hbox:
+    spacing dressup.cbar.horizontal_spacing
+    align dressup.cbar.horizontal_align
 
-style category_bar_group_button:
+style cbar_group_button:
     background "gui_bg"
-    ysize CATEGOTY_BUTTON_HEIGHT
-    xsize CATEGORY_BAR_GROUP_BUTTON_WIDTH
-
-style category_bar_button_text:
-    size 30
+    xsize dressup.cbar.group_width
+    ysize dressup.cbar.group_height
+    
+style cbar_category_button_text:
+    size dressup.cbar.category_text_size
     color gui.text_color
     hover_color gui.selected_color
-    align(.5, .5)
-    text_align 0.5
+    align dressup.cbar.text_align
 
-style category_bar_category_button:
+style cbar_group_button_text:
+    size dressup.cbar.group_text_size
+    color gui.text_color
+    hover_color gui.selected_color
+    align dressup.cbar.text_align
+
+style cbar_category_button:
     background "gui_bg"
-    ysize CATEGOTY_BUTTON_HEIGHT
-    xsize CATEGORY_BAR_CATEGORY_BUTTON_WIDTH
+    xsize dressup.cbar.category_width
+    ysize dressup.cbar.category_height
 
 
 ## Top Menu ####################################################################
@@ -345,31 +393,27 @@ style category_bar_category_button:
 
 screen top_menu:
     style_prefix "top_menu"
-    frame:    
-        hbox:      
-            textbutton "Random" action Function(catalogue.random_outfit)
-            textbutton "Reset" action Function(catalogue.reset_all_selections)
-            textbutton "Options" action ShowMenu("preferences")
-            textbutton "Save" action Function(catalogue.save_doll)
-            textbutton "Menu" action MainMenu()
+    hbox:      
+        textbutton "Random" action Function(catalogue.random_outfit)
+        textbutton "Reset" action Function(catalogue.reset_all_selections)
+        textbutton "Options" action ShowMenu("preferences")
+        textbutton "Save" action Function(catalogue.save_doll)
+        textbutton "Menu" action MainMenu()
 
 style top_menu_button is gui_button
 style top_menu_button_text is gui_button_text
-
-style top_menu_frame:
-    xysize (TOP_MENU_WIDTH, TOP_MENU_HEIGHT)
-    background "top_menu_bg"
 
 style top_menu_hbox:
     spacing 30
     align(.5, .5)
 
 style top_menu_button_text:
-    size 25
-    color "#000000"
-    hover_color "#5a5a5a"
-    selected_color "#000000"
+    size gui.notify_text_size
+    color gui.idle_small_color
+    hover_color gui.hover_color
+    selected_color gui.selected_color
     text_align 0.5
+    align(.5, .5)
 
 ################################################################################
 # Root Screens
@@ -384,7 +428,7 @@ screen doll_panel():
 ## Control Panel ###############################################################
 
 screen control_panel():
-    vbox spacing 20 yalign .5:  
+    vbox spacing 20 yoffset 20:  
         use top_menu()                         
         use category_bar() 
                 
