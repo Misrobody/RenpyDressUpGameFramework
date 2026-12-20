@@ -5,10 +5,10 @@ init -50 python:
     ################################################################################
 
     DEFAULT_COLORS = [
-        "#ffffff", "#ffff66", "#ff6600", "#ff0000", "#990000",
-        "#ffb1d2", "#e4458d", "#9967cb", "#53297c", "#6bc7fe",
-        "#213c7a", "#3ddcb8", "#80d557", "#006a48", "#965446",
-        "#331919", "#787897", "#474a5c", "#1a1a1a"
+        "#ffffff", "#ffff66", "#ff6600", "#ff0000",
+        "#990000", "#ffb1d2", "#e4458d", "#9967cb", "#53297c",
+        "#6bc7fe", "#213c7a", "#3ddcb8", "#80d557", "#006a48",
+        "#965446", "#331919", "#787897", "#474a5c", "#1a1a1a"
     ]
 
     SKIN_COLORS = [
@@ -54,7 +54,7 @@ init -50 python:
             self._active_channels = active
 
             self._pickers = {
-                ch: ColorPicker(PICKER_WIDTH, PICKER_HEIGHT, bases[ch])
+                ch: ColorPicker(dressup.cmenu.cpicker.width, dressup.cmenu.cpicker.height, bases[ch])
                 for ch in DOLL_CATEGORY_DATA.channels
             }
 

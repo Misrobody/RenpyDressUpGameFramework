@@ -31,7 +31,7 @@ define gui.show_name = True
 
 ## The version of the game.
 
-define config.version = "2.1.1"
+define config.version = "2.1.2"
 
 
 ## Text that is placed on the game's about screen. Place the text between the
@@ -60,7 +60,7 @@ Based on assets and tools credited in the project documentation.
 ## distribution. This must be ASCII-only, and must not contain spaces, colons,
 ## or semicolons.
 
-define build.name = "dress_up_game_framework"
+define build.name = "renpy_dress_up_framework"
 
 
 ## Sounds and music ############################################################

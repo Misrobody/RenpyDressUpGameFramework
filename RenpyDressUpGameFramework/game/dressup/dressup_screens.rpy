@@ -42,52 +42,49 @@ screen color_menu_buttons(cm):
     vbox:
         for i in range(len(cm.get_active_color_swatches())):
             button:
-                action [
-                    Function(cm.set_cur_color, i),
-                    SelectedIf(cm.cur_color == i)
-                ]
+                selected (cm.cur_color == i)
+                action Function(cm.set_cur_color, i)
 
                 fixed:
-                    xysize (COLOR_MENU_COLOR_BUTTON_WIDTH, COLOR_MENU_COLOR_BUTTON_HEIGHT)
+                    xysize (dressup.cmenu.cbutton.width, dressup.cmenu.cbutton.height)
 
-                    # Background: responds to hover and selection.
                     add "gui_bg" at hover_effect_category:
-                        xysize (COLOR_MENU_COLOR_BUTTON_WIDTH, COLOR_MENU_COLOR_BUTTON_HEIGHT)
+                        xysize (dressup.cmenu.cbutton.width, dressup.cmenu.cbutton.height)
 
-                    # Foreground: unaffected by the color transform.
                     hbox:
-                        spacing 10
-                        xoffset 15
-                        align (.0, .5)
-
-                        frame:
-                            padding (3, 3, 3, 3)
-                            add cm.get_active_color_swatches()[i]:
-                                align (.5, .5)
-                                xysize (
-                                    int(2/3 * COLOR_MENU_COLOR_BUTTON_HEIGHT),
-                                    int(2/3 * COLOR_MENU_COLOR_BUTTON_HEIGHT)
-                                )
+                        spacing 10 xoffset 15 align (.0, .5)                      
+                        add cm.get_active_color_swatches()[i]:
+                            align (.5, .5)
+                            xysize (
+                                int(2/3 * dressup.cmenu.cbutton.height),
+                                int(2/3 * dressup.cmenu.cbutton.height)
+                            )
+                            at outline(
+                                color=dressup.outline_color,
+                                width=4
+                            )
 
                         text cm.get_active_pickers()[i].color.hexcode:
                             style "cmenu_buttons_button_text"
 
-                        
 
+style test:
+    color "#9b0f0f"
+
+style toto:
+    color "#ffb3b3"
 
 style cmenu_buttons_button_text:
     align (0.5, 0.5)
     color gui.text_color
     size 30
 
-
 style cmenu_buttons_vbox:
-    spacing COLOR_MENU_BUTTON_SPACING
-
+    spacing dressup.cmenu.cbutton.spacing
 
 style cmenu_buttons_button:
-    xsize COLOR_MENU_COLOR_BUTTON_WIDTH
-    ysize COLOR_MENU_COLOR_BUTTON_HEIGHT
+    xsize dressup.cmenu.cbutton.width
+    ysize dressup.cmenu.cbutton.height
     background None
     padding (0, 0, 0, 0)
 
@@ -107,19 +104,22 @@ screen color_menu_picker(cm):
 
     $ p = cm.cur_picker()
 
-    frame:
-        background None
-        padding(0, 0, 0, 0)
-        margin(
-            COLOR_PICKER_MARGIN,
-            COLOR_PICKER_MARGIN,
-            COLOR_PICKER_MARGIN,
-            COLOR_PICKER_MARGIN
-        )
-        vbox:   
-            spacing COLOR_PICKER_SPACING                           
-            add p
-            bar value FieldValue(p, "hue_rotation", 1.0) xsize p.xsize
+    vbox:   
+        align(.5, .5)
+        xoffset 6
+        spacing dressup.cmenu.cpicker.spacing                           
+        add p:
+            at outline(
+                color=dressup.outline_color,
+                width=dressup.cmenu.swatch.outline_width
+            )
+        bar value FieldValue(p, "hue_rotation", 1.0):
+            xsize p.xsize
+            at outline(
+                color=dressup.outline_color,
+                width=dressup.cmenu.swatch.outline_width
+            )
+            
     
 
 ## Color Menu List #############################################################
@@ -134,80 +134,76 @@ screen color_menu_picker(cm):
 ## picker == False
 
 screen color_menu_list(cm):
-    style_prefix "color_list"
+    style_prefix "clist"
     $ channel, colors = cm.cur_color_list()
-    frame:
-        grid COLOR_LIST_GRID_COLUMNS COLOR_LIST_GRID_ROWS:             
-            for c in colors:
-                button: 
-                    add Solid(c)
-                    action [
-                        Function(cm.set_color, c, channel) ,
-                        SelectedIf(c == cm.cur_color_value())
-                    ]
-                    at hover_effect_color
 
-style color_list_grid:
-    spacing COLOR_LIST_SPACING  
+    grid dressup.cmenu.clist.columns dressup.cmenu.clist.rows:
+        align(.5, .5)             
+        for c in colors:
+            button: 
+                add Solid(c) at outline(
+                    color=dressup.outline_color,
+                    width=dressup.cmenu.clist.outline_width
+                )
+                action [
+                    Function(cm.set_color, c, channel) ,
+                    SelectedIf(c == cm.cur_color_value())
+                ]
+                
+                at hover_effect_color
 
-style color_list_button:
-    xysize (COLOR_LIST_BUTTON_WIDTH, COLOR_LIST_BUTTON_WIDTH)
-    background "gui_bg"
-    padding(3, 3, 3, 3)
+style clist_grid:
+    spacing dressup.cmenu.clist.spacing
 
-style color_list_frame:
-    background None
-    padding(0, 0, 0, 0)
-    margin(
-        COLOR_LIST_MARGIN,
-        COLOR_LIST_MARGIN,
-        COLOR_LIST_MARGIN,
-        COLOR_LIST_MARGIN
-    )
+style clist_button:
+    xysize (dressup.cmenu.clist.button_width, dressup.cmenu.clist.button_width)
 
 ## Color Menu Toggle ###########################################################
 
 screen color_menu_toggle():
     style_prefix "cmenu_toggle"
-    vbox:
+    vbox spacing -2:
+        yalign .5
         button at hover_effect_groups:
-            selected not picker   
-            text "Color List" align(.5, .5) size 30
-            action SetVariable("picker", False)     
+            text "Color List" style "cmenu_toggle_button_text"
+            action SetVariable("picker", False)   
+            selected not picker
+            if not picker:
+                add Solid("#ffffff"):
+                    xysize(10, dressup.cmenu.toggle.height -4) 
+                    yoffset -4
+                    xoffset -10
 
         button at hover_effect_groups:   
-            text "Color Picker" align(.5, .5) size 30
+            text "Color Picker" style "cmenu_toggle_button_text"
+            action SetVariable("picker", True)
             selected picker
-            action SetVariable("picker", True)          
-            
+            if picker:
+                add Solid("#ffffff"):
+                    xysize(10, dressup.cmenu.toggle.height -4) 
+                    yoffset -4
+                    xoffset -10
+                  
 style cmenu_toggle_button:
     background "gui_bg"
-    xysize (COLOR_MENU_TOGGLE_WIDTH, COLOR_MENU_TOGGLE_HEIGHT) 
+    xysize (dressup.cmenu.toggle.width, dressup.cmenu.toggle.height) 
 
+style cmenu_toggle_button_text:
+    size gui.interface_text_size - 1/8 * gui.interface_text_size
+    align(.5, .5)
 
 ## Color Menu Swatch ###########################################################
 
 screen color_menu_swatch(cm):
-    style_prefix "color_swatch"
-    frame:
-        add cm.cur_color_swatch():
-            align(.5, .5)          
-            xsize COLOR_SWATCH_WIDTH
-            ysize COLOR_SWATCH_HEIGHT
-
-style color_swatch_frame:
-    align(.5, .5)
-    padding(2, 2, 2, 2)
-    margin(
-        COLOR_SWATCH_MARGIN,
-        COLOR_SWATCH_MARGIN,
-        COLOR_SWATCH_MARGIN,
-        COLOR_SWATCH_MARGIN
-    )
-    xsize COLOR_SWATCH_FRAME_WIDTH
-    ysize COLOR_SWATCH_FRAME_HEIGHT           
-            
-
+    add cm.cur_color_swatch():
+        align(.5, .5)          
+        xsize dressup.cmenu.swatch.width
+        ysize dressup.cmenu.swatch.height
+        at outline(
+            color=dressup.outline_color,
+            width=dressup.cmenu.swatch.outline_width
+        )
+                
 ## Color Menu ##################################################################
 ##
 ## Main color customization panel.
@@ -219,27 +215,33 @@ style color_swatch_frame:
 ## Displays a placeholder message when the current category does not support
 ## color customization.
 
+
+screen color_selection(cm):
+    zorder 100
+    frame xsize 718:
+        padding(20, 10, 10, 10)
+        hbox spacing 15 align(.0, .5):
+            use color_menu_swatch(cm)    
+            if picker:
+                use color_menu_picker(cm)
+            else:
+                use color_menu_list(cm)
+
 screen color_menu():  
     style_prefix "color_menu_menu"
     $ cm = catalogue.current_category.color_manager
-
-    frame:
-        if not len(cm.get_active_color_lists()):
-            text "No colors" style "color_menu_menu_frame_text" 
-        else:
-            hbox align(0, .5):
-                use color_menu_toggle()
-                use color_menu_buttons(cm)     
-                use color_menu_swatch(cm)              
-                if picker:
-                    use color_menu_picker(cm)
-                else:
-                    use color_menu_list(cm)
+    if not len(cm.get_active_color_lists()):
+        text "No colors" style "color_menu_menu_frame_text" 
+    else:
+        hbox align(0, .5) spacing -2:          
+            use color_menu_buttons(cm)     
+            use color_selection(cm)
+            use color_menu_toggle()
 
 style color_menu_menu_frame:
     xysize(
-        COLOR_MENU_WIDTH,
-        COLOR_MENU_HEIGHT
+        dressup.cmenu.width,
+        dressup.cmenu.height
     )
     padding(0, 0, 0, 0)
 
@@ -267,116 +269,117 @@ screen item_grid():
     viewport:
         mousewheel "vertical"
         scrollbars "vertical"
-        vscrollbar_unscrollable "hide"
-        frame:     
-            grid ITEM_GRID_COLUMNS ITEM_GRID_ROWS:
-                for i in range(0, catalogue.current_stock()):
-                    button:
+        vscrollbar_unscrollable "hide"     
+        grid dressup.grid.columns dressup.grid.rows:
+            for i in range(0, catalogue.current_stock()):
+                button at hover_effect_clothes:
+                    padding(
+                        dressup.grid.item_padding,
+                        dressup.grid.item_padding,
+                        dressup.grid.item_padding,
+                        dressup.grid.item_padding
+                    )
+                    frame:
+                        margin(0,0,0,0)
+                        background None
                         add catalogue.get_button(i) align(.5, .5)
-                        action [
-                            Function(catalogue.current_category.toggle, i),
-                            SelectedIf(catalogue.current_item == i)
-                        ]
-                        at hover_effect_clothes
+                        
+                    action [
+                        Function(catalogue.current_category.toggle, i),
+                        SelectedIf(catalogue.current_item == i)
+                    ]                
 
 style item_grid_viewport:
-    xsize ITEM_GRID_VIEWPORT_WIDTH
-    ysize ITEM_GRID_VIEWPORT_HEIGHT
+    xsize dressup.grid.width 
+    ysize dressup.grid.height
 
 style item_grid_grid:
-    xfill False
-    yfill False
-    align(.5, .5)
-    spacing ITEM_GRID_SPACING
+    align dressup.grid.align
+    spacing dressup.grid.spacing
 
 style item_grid_frame:
-    background None
-    xfill False
-    yfill False
-    padding(0, 0, 0, 0)
-    margin(0, 0, 0, 0)
+    xysize (dressup.grid.item_size, dressup.grid.item_size)
 
 style item_grid_button:
     background "gui_bg"                       
-    xysize(
-        ITEM_GRID_ITEM_SIZE,
-        ITEM_GRID_ITEM_SIZE
+    xysize (
+        dressup.grid.item_size + dressup.grid.item_padding * 2,
+        dressup.grid.item_size + dressup.grid.item_padding * 2
     )
-
-
+  
 ################################################################################
 # Navigation Screens
 ################################################################################
 
 
-## Category Bar ################################################################
+## Category Buttons ############################################################
 ##
-## Displays outfit navigation controls.
-##
-## The upper row contains clothing groups such as Hair, Clothes, Accessories,
-## and other major outfit sections.
-##
-## The lower row contains individual categories belonging to the selected
-## group.
-##
-## Selecting a group updates the available categories. Selecting a category
-## updates the item grid and color controls.
+## Displays the currently selected group of item categories
 
-screen category_bar():
-    style_prefix "cbar"
-    vbox:    
-        xoffset -9          
-        hbox: # Groups          
-            for k in catalogue.group_keys:
-                button: 
-                    text k.capitalize() style "cbar_group_button_text"
-                    action [
-                        Function(catalogue.set_current_group, k),
-                        SelectedIf(catalogue.current_group_key == k)
-                    ]
-                    at hover_effect_groups
-                    style "cbar_group_button"
-        hbox: # Categories      
-            for v in catalogue.current_categories():
-                button:  
-                    text "[v]" style "cbar_category_button_text"        
-                    action [
-                        Function(catalogue.set_current_category, v.key),
-                        SelectedIf(catalogue._current_category_key == v.key)
-                    ]
-                    at hover_effect_category
-                    style "cbar_category_button"
+screen category_buttons():
+    style_prefix "cbuttons"
+    hbox:      
+        for v in catalogue.current_categories():
+            button:  
+                text "[v]" style "cbuttons_button_text"        
+                action [
+                    Function(catalogue.set_current_category, v.key),
+                    SelectedIf(catalogue._current_category_key == v.key)
+                ]
+                at hover_effect_category
+                style "cbuttons_button" 
 
-style cbar_vbox:
-    spacing dressup.cbar.vertical_spacing
-    align dressup.cbar.vertical_align
-
-style cbar_hbox:
-    spacing dressup.cbar.horizontal_spacing
-    align dressup.cbar.horizontal_align
-
-style cbar_group_button:
-    background "gui_bg"
-    xsize dressup.cbar.group_width
-    ysize dressup.cbar.group_height
-    
-style cbar_category_button_text:
-    size dressup.cbar.category_text_size
+style cbuttons_hbox:
+    spacing dressup.cbuttons.spacing
+    align dressup.cbuttons.align
+ 
+style cbuttons_button_text:
+    size dressup.cbuttons.text_size
     color gui.text_color
     hover_color gui.selected_color
-    align dressup.cbar.text_align
+    align dressup.cbuttons.text_align
 
-style cbar_group_button_text:
-    size dressup.cbar.group_text_size
+style cbuttons_button:
+    background "gui_bg"
+    xsize dressup.cbuttons.button_width
+    ysize dressup.cbuttons.button_height
+
+## Group Buttons ############################################################
+##
+## Displays overarching groups of item categories
+
+screen group_buttons():
+    style_prefix "gbuttons"
+    hbox:       
+        for k in catalogue.group_keys:
+            button: 
+                text k.capitalize() style "gbuttons_button_text"
+                action [
+                    Function(catalogue.set_current_group, k),
+                    SelectedIf(catalogue.current_group_key == k)
+                ]
+                at hover_effect_groups
+                style "gbuttons_button" 
+                if  catalogue.current_group_key == k:
+                    add Solid("#ffffff"):
+                        xysize(dressup.gbuttons.button_width - 7, 10)
+                        xoffset -4
+                        yoffset 35
+
+style gbuttons_hbox:
+    spacing dressup.gbuttons.spacing
+    align dressup.gbuttons.align
+ 
+style gbuttons_button_text:
+    align dressup.gbuttons.text_align
+    size dressup.gbuttons.text_size
     color gui.text_color
     hover_color gui.selected_color
-    align dressup.cbar.text_align
 
-style cbar_category_button:
+style gbuttons_button:
+    xsize dressup.gbuttons.button_width
+    ysize dressup.gbuttons.button_height
     background "gui_bg"
-    xsize dressup.cbar.category_width
-    ysize dressup.cbar.category_height
-
 
 ## Top Menu ####################################################################
 ##
@@ -412,7 +415,6 @@ style top_menu_button_text:
     color gui.idle_small_color
     hover_color gui.hover_color
     selected_color gui.selected_color
-    text_align 0.5
     align(.5, .5)
 
 ################################################################################
@@ -424,17 +426,23 @@ style top_menu_button_text:
 screen doll_panel():
     add catalogue.get_doll(dynamic=picker)
 
-
 ## Control Panel ###############################################################
 
 screen control_panel():
-    vbox spacing 20 yoffset 20:  
-        use top_menu()                         
-        use category_bar() 
-                
-        use item_grid()
-        use color_menu()                    
-        
+    vbox spacing 15 yoffset 15:  
+        use top_menu()
+        vbox spacing -2:  
+            order_reverse True                  
+            use group_buttons()
+            frame:
+                background "category_bg"
+                padding(20, 20, 20, 20)
+                xsize dressup.control_panel_width
+                vbox:
+                    spacing 10
+                    use category_buttons()              
+                    use item_grid()
+        use color_menu()                      
 
 ## Outfits UI ##################################################################
 ##
@@ -446,10 +454,11 @@ screen control_panel():
 
 screen outfits_ui():
     add "dressup_background"
-    hbox spacing (config.screen_width - DOLL_DATA.width - ITEM_GRID_VIEWPORT_WIDTH)//2 :   
+    hbox spacing (config.screen_width - DOLL_DATA.width - dressup.grid.width)//3 :   
         use doll_panel()
         use control_panel()
-        
+
+                
 
         
             

@@ -1,101 +1,181 @@
 ## This file contains all the adjustable parameters of the framework
 
+################################################################################
+## Initialization
+################################################################################
+
 init -320 python:  
-    ################################################################################
-    # Defaults
-    ################################################################################
-
     # The path to the base directory of the doll imageset. Do not put trailing /
-    IMAGESET_PATH = "images/doll" # or "images/doll_2" to try out the other included example
+    IMAGESET_PATH = "images/doll_2" 
+    # or "images/doll_2" to try out the other included example
 
 ################################################################################
-# UI Constants
+## UI Constants
 ################################################################################
 
-### Globals
+## Globals #####################################################################
 
+## The backend through which all the doll components are fetched.
 define catalogue = Catalogue()
-define DRESSUP_GAP = 40
-define CONTROL_PANEL_WIDTH = config.screen_width - DOLL_DATA.width - DRESSUP_GAP
 
-### Item Grid
+## The width of the available space besides the doll.
+define dressup.control_panel_width = config.screen_width - DOLL_DATA.width - 100
 
-define ITEM_GRID_COLUMNS = 6
-define ITEM_GRID_ROWS = max((catalogue.current_stock() + 4) // ITEM_GRID_COLUMNS, 3)
-define ITEM_GRID_SPACING = 15
-define ITEM_GRID_ITEM_SIZE = int(round(
-    (CONTROL_PANEL_WIDTH - ITEM_GRID_SPACING * (ITEM_GRID_COLUMNS - 1))
-    / ITEM_GRID_COLUMNS
-))
-define ITEM_GRID_VIEWPORT_HEIGHT = 3 * ITEM_GRID_ITEM_SIZE + 2 * ITEM_GRID_SPACING 
-define ITEM_GRID_VIEWPORT_WIDTH = CONTROL_PANEL_WIDTH
+## The global outline color for all the UI elements with "dynamic" outlines.
+define dressup.outline_color = "#999999"
 
-### Category Bar
 
-init python:
-    def distribute_width(total_width, count, spacing):
-        return (total_width - (count - 1) * spacing) // count
+## Item Grid ###################################################################
 
-define dressup.cbar.horizontal_spacing = -5
-define dressup.cbar.horizontal_align = (.5, .5)
+## The number of columns of the item grid.
+define dressup.grid.columns = 6
 
-define dressup.cbar.vertical_spacing = -4
-define dressup.cbar.vertical_align = (.5, .5)
+## The number of rows of the item grid.
+define dressup.grid.rows = max(
+    (catalogue.current_stock() + 4) // dressup.grid.columns, 3
+)
 
-define dressup.cbar.group_width = distribute_width(int(0.75*CONTROL_PANEL_WIDTH), len(catalogue.group_keys), dressup.cbar.horizontal_spacing)
-define dressup.cbar.group_height = 48
-define dressup.cbar.group_text_size = gui.interface_text_size - 1/8 * gui.interface_text_size
-define dressup.cbar.group_color = "#80d557"
-define dressup.cbar.group_selected_color =  Color(dressup.cbar.group_color).multiply_value(1.3).hexcode
+## The spacing between the items of the item grid.
+define dressup.grid.spacing = 15
 
-define dressup.cbar.category_width = distribute_width(CONTROL_PANEL_WIDTH, len(catalogue.current_categories()), dressup.cbar.horizontal_spacing)
-define dressup.cbar.category_height = 55
-define dressup.cbar.category_text_size = gui.interface_text_size
-define dressup.cbar.category_color = "#549cc5"
-define dressup.cbar.category_selected_color =  Color(dressup.cbar.category_color).multiply_value(1.3).hexcode
+## The alignment of the item grid.
+define dressup.grid.align = (.5, .5)
 
-define dressup.cbar.text_align = (.5, .5)
+define dressup.grid.item_padding = 5
 
-### Color Menu
+define dressup.grid.width = dressup.control_panel_width - 45
 
-define COLOR_MENU_WIDTH = CONTROL_PANEL_WIDTH
-define COLOR_MENU_HEIGHT = 200
+## The size of each item display box of the item grid.
+define dressup.grid.item_size = distribute_width(
+                                    dressup.grid.width,
+                                    dressup.grid.columns,
+                                    dressup.grid.spacing,
+                                    dressup.grid.item_padding
+                                )
 
-### Color Menu Toggle
+## The width and height of the item grid.
+define dressup.grid.height = 3 * dressup.grid.item_size + 2 * dressup.grid.spacing + 2 * dressup.grid.item_padding * 4
 
-define COLOR_MENU_TOGGLE_WIDTH = 166
-define COLOR_MENU_TOGGLE_HEIGHT = COLOR_MENU_HEIGHT//2
 
-### Color Buttons
+### Group Buttons ##############################################################
 
-define COLOR_MENU_COLOR_BUTTON_WIDTH = 230
-define COLOR_MENU_COLOR_BUTTON_HEIGHT = 70
-define COLOR_MENU_BUTTON_SPACING = -5
+## The spacing between the buttons.
+define dressup.gbuttons.spacing = -5
 
-### Color Swatch
+## The alignment of the button bar.
+define dressup.gbuttons.align = (.5, .5)
 
-define COLOR_SWATCH_MARGIN = 20
-define COLOR_SWATCH_PADDING = 4
-define COLOR_SWATCH_WIDTH = 100
-define COLOR_SWATCH_FRAME_WIDTH = COLOR_SWATCH_PADDING*2 + COLOR_SWATCH_WIDTH + COLOR_SWATCH_MARGIN*2
-define COLOR_SWATCH_HEIGHT = 150
-define COLOR_SWATCH_FRAME_HEIGHT = COLOR_SWATCH_PADDING*2 + COLOR_SWATCH_HEIGHT + COLOR_SWATCH_MARGIN*2
+## The text size of the buttons.
+define dressup.gbuttons.text_size = gui.interface_text_size - 1/8 * gui.interface_text_size
 
-### Color List
+## The text alignment within the buttons.
+define dressup.gbuttons.text_align = (.5, .5)
 
-define COLOR_LIST_BUTTON_WIDTH = 50
-define COLOR_LIST_GRID_ROWS = 3
-define COLOR_LIST_GRID_COLUMNS = 11
-define COLOR_LIST_SPACING = 5
-define COLOR_LIST_MARGIN = 20
+## The width and height of the buttons.
+define dressup.gbuttons.button_width = distribute_width(int(0.75*dressup.control_panel_width), len(catalogue.group_keys), dressup.gbuttons.spacing)
+define dressup.gbuttons.button_height = 48
 
-### Color Picker
+## The default color of the buttons.
+define dressup.cbar.group_color = "#c2c2c2"
+
+## The color displayed when a given button is selected.
+define dressup.cbar.group_selected_color = "#ffffff"
+
+
+## Category Buttons ############################################################
+
+init -300 python:
+    def distribute_width(total_width, count, spacing=0, padding=0):
+        if count <= 0:
+            return 0
+
+        return max(0, (
+            total_width
+            - (count - 1) * spacing
+            - 2 * count * padding
+        ) // count)
+
+## The spacing between the buttons.
+define dressup.cbuttons.spacing = -5
+
+## The alignment of the button bar.
+define dressup.cbuttons.align = (0, .5)
+
+## The text size of the buttons.
+define dressup.cbuttons.text_size = gui.interface_text_size
+
+## The text alignment within the buttons.
+define dressup.cbuttons.text_align = (.5, .5)
+
+## The width and height of the buttons.
+define dressup.cbuttons.button_width = distribute_width(dressup.control_panel_width - 40, len(catalogue.current_categories()), dressup.cbuttons.spacing)
+define dressup.cbuttons.button_height = 55
+
+## The default color of the buttons.
+define dressup.cbar.category_color = dressup.cbar.group_selected_color
+
+## The color displayed when a given button is selected.
+define dressup.cbar.category_selected_color =  "#ffd932"
+
+
+## Color Menu ##################################################################
+
+## The width and height of the color selection panel, otherwise known as the color menu.
+define dressup.cmenu.width = dressup.control_panel_width
+define dressup.cmenu.height = 200
+
+
+## Color Menu Toggle ###########################################################
+
+## The width and height of the area spanned by the color selection mode buttons.
+define dressup.cmenu.toggle.width = 190
+define dressup.cmenu.toggle.height = int(0.75 * dressup.cmenu.height)//2
+
+
+## Color Buttons ###############################################################
+
+## The width and height of the buttons that allow color switching.
+define dressup.cmenu.cbutton.width = 230
+define dressup.cmenu.cbutton.height = 70
+
+## The spacing between these buttons.
+define dressup.cmenu.cbutton.spacing = -5
+
+
+## Color Swatch ################################################################
+
+## The outline width of the big color preview.
+define dressup.cmenu.swatch.outline_width = 2
+
+## The width and height of the big color preview.
+define dressup.cmenu.swatch.width = 100
+define dressup.cmenu.swatch.height = 150
+
+
+## Color List ##################################################################
+
+## The width of the little color selector buttons for the color list widget.
+define dressup.cmenu.clist.button_width = 60
+
+## The number of rows and columns.
+define dressup.cmenu.clist.rows = 3
+define dressup.cmenu.clist.columns = 7
+
+## The spacing between the grid items.
+define dressup.cmenu.clist.spacing = 0
+
+## The outline width of the individual items.
+define dressup.cmenu.clist.outline_width = 4
+
+
+## Color Picker ################################################################
 
 init -200 python:
-    # Color picker width
-    PICKER_WIDTH = 600
-    # Color picker height
-    PICKER_HEIGHT = 100
+    ## The color picker width
+    dressup.cmenu.cpicker.width = 550
 
-define COLOR_PICKER_MARGIN = 20
-define COLOR_PICKER_SPACING = 5
+    ## The color picker height
+    dressup.cmenu.cpicker.height = 115
+
+## The spacing between the color picker and the hue selection bar.
+define dressup.cmenu.cpicker.spacing = 5

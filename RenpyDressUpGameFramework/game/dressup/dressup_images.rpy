@@ -4,6 +4,14 @@
 
 image gui_bg = Frame("gui/frame.png", 10, 10) 
 
+transform category_bg_color:
+    matrixcolor TintMatrix(dressup.cbar.group_selected_color)
+
+image category_bg:
+    Frame("gui/frame.png", 10, 10)
+    #Solid(dressup.cbar.group_selected_color)
+    #category_bg_color
+
 transform top_menu_color:
     matrixcolor TintMatrix("#ffffff")
 

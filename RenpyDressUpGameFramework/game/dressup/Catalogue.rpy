@@ -142,7 +142,7 @@ init python:
                 f"{config.name}"
                 f"{datetime.datetime.now():%Y%m%d%H%M%S}.jpg"
             )
-            renpy.render_to_file(self.get_doll(), filename, DOLL_DATA.width, DOLL_DATA.doll_height)
+            renpy.render_to_file(self.get_doll(), filename, DOLL_DATA.width, DOLL_DATA.height)
             full_path = os.path.join(config.basedir, filename)         
             self._show_message(
                 f"Your Character has been saved at:\n"

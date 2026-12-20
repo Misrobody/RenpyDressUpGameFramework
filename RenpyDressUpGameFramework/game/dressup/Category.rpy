@@ -145,7 +145,7 @@ init python:
             x0 = max(int(mean_x - dev_x/2), 0)
             y0 = max(int(mean_y - dev_y/2), 0)
             
-            scalef = min(ITEM_GRID_ITEM_SIZE / dev_x, ITEM_GRID_ITEM_SIZE / dev_y)
+            scalef = min(dressup.grid.item_size / dev_x, dressup.grid.item_size / dev_y)
             return  Transform(Crop((x0, y0, dev_x, dev_y), self.get_image(index)), zoom=scalef)
 
         # Setters
