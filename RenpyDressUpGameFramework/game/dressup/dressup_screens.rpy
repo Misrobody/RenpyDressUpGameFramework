@@ -113,8 +113,10 @@ screen color_menu_picker(cm):
                 color=dressup.outline_color,
                 width=dressup.cmenu.swatch.outline_width
             )
+            xsize dressup.cmenu.cpicker.width
+            ysize dressup.cmenu.cpicker.height
         bar value FieldValue(p, "hue_rotation", 1.0):
-            xsize p.xsize
+            xsize dressup.cmenu.cpicker.width
             at outline(
                 color=dressup.outline_color,
                 width=dressup.cmenu.swatch.outline_width
@@ -215,12 +217,12 @@ screen color_menu_swatch(cm):
 ## Displays a placeholder message when the current category does not support
 ## color customization.
 
-
 screen color_selection(cm):
-    zorder 100
-    frame xsize 718:
-        padding(20, 10, 10, 10)
-        hbox spacing 15 align(.0, .5):
+    frame:
+        padding(20, 10, 20, 10)
+        xsize dressup.cmenu.width
+        ysize dressup.cmenu.height  
+        hbox align (0.0, 0.5) spacing 15:
             use color_menu_swatch(cm)    
             if picker:
                 use color_menu_picker(cm)
@@ -228,24 +230,21 @@ screen color_selection(cm):
                 use color_menu_list(cm)
 
 screen color_menu():  
-    style_prefix "color_menu_menu"
-    $ cm = catalogue.current_category.color_manager
+    style_prefix "cm_menu"
+    $ cm = doll.current_color_manager
     if not len(cm.get_active_color_lists()):
-        text "No colors" style "color_menu_menu_frame_text" 
+        text "No colors" style "cmenu_menu_frame_text" 
     else:
-        hbox align(0, .5) spacing -2:          
+        hbox spacing -2:          
             use color_menu_buttons(cm)     
             use color_selection(cm)
             use color_menu_toggle()
 
-style color_menu_menu_frame:
-    xysize(
-        dressup.cmenu.width,
-        dressup.cmenu.height
-    )
-    padding(0, 0, 0, 0)
+style cmenu_menu_frame:
+    xsize dressup.cmenu.width
+    ysize dressup.cmenu.height  
 
-style color_menu_menu_frame_text:
+style cmenu_menu_frame_text:
     color gui.text_color
     align(.5, .5)
 
@@ -271,7 +270,7 @@ screen item_grid():
         scrollbars "vertical"
         vscrollbar_unscrollable "hide"     
         grid dressup.grid.columns dressup.grid.rows:
-            for i in range(0, catalogue.current_stock()):
+            for i in range(0, doll.current_stock()):
                 button at hover_effect_clothes:
                     padding(
                         dressup.grid.item_padding,
@@ -282,11 +281,11 @@ screen item_grid():
                     frame:
                         margin(0,0,0,0)
                         background None
-                        add catalogue.get_button(i) align(.5, .5)
+                        add doll.get_button(i, dressup.grid.item_size) align(.5, .5)
                         
                     action [
-                        Function(catalogue.current_category.toggle, i),
-                        SelectedIf(catalogue.current_item == i)
+                        Function(doll.toggle_item, i),
+                        SelectedIf(doll.current_item == i)
                     ]                
 
 style item_grid_viewport:
@@ -319,12 +318,12 @@ style item_grid_button:
 screen category_buttons():
     style_prefix "cbuttons"
     hbox:      
-        for v in catalogue.current_categories():
+        for v in doll.current_categories():
             button:  
                 text "[v]" style "cbuttons_button_text"        
                 action [
-                    Function(catalogue.set_current_category, v.key),
-                    SelectedIf(catalogue._current_category_key == v.key)
+                    Function(doll.set_current_category, v.key),
+                    SelectedIf(doll._current_category_key == v.key)
                 ]
                 at hover_effect_category
                 style "cbuttons_button" 
@@ -355,12 +354,12 @@ screen group_buttons():
             button: 
                 text k.capitalize() style "gbuttons_button_text"
                 action [
-                    Function(catalogue.set_current_group, k),
-                    SelectedIf(catalogue.current_group_key == k)
+                    Function(doll.set_current_group, k),
+                    SelectedIf(doll.current_group_key == k)
                 ]
                 at hover_effect_groups
                 style "gbuttons_button" 
-                if  catalogue.current_group_key == k:
+                if  doll.current_group_key == k:
                     add Solid("#ffffff"):
                         xysize(dressup.gbuttons.button_width - 7, 10)
                         xoffset -4
@@ -397,10 +396,10 @@ style gbuttons_button:
 screen top_menu:
     style_prefix "top_menu"
     hbox:      
-        textbutton "Random" action Function(catalogue.random_outfit)
-        textbutton "Reset" action Function(catalogue.reset_all_selections)
+        textbutton "Random" action Function(doll.random_outfit)
+        textbutton "Reset" action Function(doll.reset_all_selections)
         textbutton "Options" action ShowMenu("preferences")
-        textbutton "Save" action Function(catalogue.save_doll)
+        textbutton "Save" action Function(doll.save_doll)
         textbutton "Menu" action MainMenu()
 
 style top_menu_button is gui_button
@@ -424,7 +423,7 @@ style top_menu_button_text:
 ## Doll Panel ##################################################################
 
 screen doll_panel():
-    add catalogue.get_doll(dynamic=picker)
+    add doll.get_doll(dynamic=picker)
 
 ## Control Panel ###############################################################
 
@@ -436,8 +435,13 @@ screen control_panel():
             use group_buttons()
             frame:
                 background "category_bg"
-                padding(20, 20, 20, 20)
-                xsize dressup.control_panel_width
+                padding(
+                    dressup.control_panel.padding,
+                    dressup.control_panel.padding,
+                    dressup.control_panel.padding,
+                    dressup.control_panel.padding
+                )
+                xsize dressup.grid.width + dressup.control_panel.padding * 2
                 vbox:
                     spacing 10
                     use category_buttons()              

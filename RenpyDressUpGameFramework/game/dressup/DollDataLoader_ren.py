@@ -24,21 +24,29 @@
 #   A category key has two suppliable parameters:
 #       * base_index : if provided, the index of the preselected item.
 #       * manager : the color manager used by the category.
-#         Please see the ColorManager.rpy file for more details.
 #
 # Data is loaded at init priority -100 so it is available before any
 # image generation, layer setup, or wardrobe screens are initialized.
 #
 ################################################################################
 
-init -300 python:
-    import json
-    import builtins
+from store import DollCategoryData
+from store import DollData
 
-    ################################################################################
-    # JSON Loading
-    ################################################################################
+"""renpy
+init -500 python:
+"""
 
+import json
+import builtins
+
+class DollDataLoader:
+    
+    ################################################################################
+    # Json Loading
+    ################################################################################
+    
+    @staticmethod
     def load_json(filepath):
         with open(filepath, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -47,6 +55,7 @@ init -300 python:
     # Generic Validation
     ################################################################################
 
+    @staticmethod
     def validate_data(required_fields, data, cls):
         for field in required_fields:
             if field not in data:
@@ -54,14 +63,15 @@ init -300 python:
                     f"Missing required field: {field}"
                 )
         if cls == DollData:
-            validate_doll_data(data)
+            DollDataLoader.validate_doll_data(data)
         elif cls == DollCategoryData:
-            validate_doll_category_data(data)
+            DollDataLoader.validate_doll_category_data(data)
 
     ################################################################################
     # Doll Data Validation
     ################################################################################
 
+    @staticmethod
     def validate_doll_data(data):
         assert isinstance(data["doll_width"], int), \
             f"doll_width must be an int, got {type(data['doll_width']).__name__}"
@@ -101,11 +111,12 @@ init -300 python:
             assert isinstance(value, int), \
                 f"count_list['{key}'] must be an int, got {type(value).__name__}"
 
+    @staticmethod
     def validate_doll_category_data(data):
         expected_channels = {"gray", "green", "blue", "red"}
         assert isinstance(data["channels"], builtins.list), \
             f"channels must be a list, got {type(data['channels']).__name__}"
-          
+            
         assert len(data["channels"]) == 4, \
             f"channels must contain exactly 4 values, got {len(data['channels'])}"
             
@@ -115,21 +126,22 @@ init -300 python:
         for field in ("skin_layer", "default_category", "default_group"):
             assert isinstance(data[field], str), \
                 f"{field} must be a str, got {type(data[field]).__name__}"
-     
+    
     ################################################################################
     # Data Construction
     ################################################################################
 
+    @staticmethod
     def build_data(filepath, required_fields, cls):
-        data = load_json(filepath)
-        validate_data(required_fields, data, cls)
+        data = DollDataLoader.load_json(filepath)
+        DollDataLoader.validate_data(required_fields, data, cls)
 
         return cls(
             *(data[field] for field in required_fields)
         )
 
     def load_doll_data(filepath):
-        return build_data(
+        return DollDataLoader.build_data(
             filepath,
             [
                 "doll_width",
@@ -141,7 +153,7 @@ init -300 python:
         )
             
     def load_doll_category_data(filepath):
-        return build_data(
+        return DollDataLoader.build_data(
             filepath,
             [
                 "channels",
@@ -152,16 +164,3 @@ init -300 python:
             ],
             DollCategoryData
         )
-
-    ################################################################################
-    # Framework Initialization
-    ################################################################################
-        
-    DOLL_DATA = load_doll_data(
-        renpy.loader.transfn(f"{IMAGESET_PATH}/doll_data.json")
-    )
-
-    DOLL_CATEGORY_DATA = load_doll_category_data(
-        renpy.loader.transfn(f"{IMAGESET_PATH}/doll_category_data.json")
-    )  
-

@@ -6,8 +6,16 @@
 
 init -320 python:  
     # The path to the base directory of the doll imageset. Do not put trailing /
-    IMAGESET_PATH = "images/doll_2" 
+    IMAGESET_PATH = "images/doll" 
     # or "images/doll_2" to try out the other included example
+
+    DOLL_DATA = DollDataLoader.load_doll_data(
+        renpy.loader.transfn(f"{IMAGESET_PATH}/doll_data.json")
+    )
+
+    DOLL_CATEGORY_DATA = DollDataLoader.load_doll_category_data(
+        renpy.loader.transfn(f"{IMAGESET_PATH}/doll_category_data.json")
+    )  
 
 ################################################################################
 ## UI Constants
@@ -16,13 +24,19 @@ init -320 python:
 ## Globals #####################################################################
 
 ## The backend through which all the doll components are fetched.
-define catalogue = Catalogue()
+define catalogue = DollCatalogue(DOLL_CATEGORY_DATA, DOLL_DATA, IMAGESET_PATH)
+define doll = Doll(catalogue)
 
 ## The width of the available space besides the doll.
-define dressup.control_panel_width = config.screen_width - DOLL_DATA.width - 100
+define dressup.control_panel_width = config.screen_width - DOLL_DATA.width
 
 ## The global outline color for all the UI elements with "dynamic" outlines.
 define dressup.outline_color = "#999999"
+
+
+## Control Panel ###############################################################
+
+define dressup.control_panel.padding = 20
 
 
 ## Item Grid ###################################################################
@@ -32,7 +46,7 @@ define dressup.grid.columns = 6
 
 ## The number of rows of the item grid.
 define dressup.grid.rows = max(
-    (catalogue.current_stock() + 4) // dressup.grid.columns, 3
+    (doll.current_stock() + 4) // dressup.grid.columns, 3
 )
 
 ## The spacing between the items of the item grid.
@@ -43,7 +57,7 @@ define dressup.grid.align = (.5, .5)
 
 define dressup.grid.item_padding = 5
 
-define dressup.grid.width = dressup.control_panel_width - 45
+define dressup.grid.width = dressup.control_panel_width - dressup.control_panel.padding * 2 -100
 
 ## The size of each item display box of the item grid.
 define dressup.grid.item_size = distribute_width(
@@ -108,7 +122,7 @@ define dressup.cbuttons.text_size = gui.interface_text_size
 define dressup.cbuttons.text_align = (.5, .5)
 
 ## The width and height of the buttons.
-define dressup.cbuttons.button_width = distribute_width(dressup.control_panel_width - 40, len(catalogue.current_categories()), dressup.cbuttons.spacing)
+define dressup.cbuttons.button_width = distribute_width(dressup.grid.width, len(doll.current_categories()), dressup.cbuttons.spacing)
 define dressup.cbuttons.button_height = 55
 
 ## The default color of the buttons.
@@ -121,7 +135,7 @@ define dressup.cbar.category_selected_color =  "#ffd932"
 ## Color Menu ##################################################################
 
 ## The width and height of the color selection panel, otherwise known as the color menu.
-define dressup.cmenu.width = dressup.control_panel_width
+define dressup.cmenu.width = 718
 define dressup.cmenu.height = 200
 
 
@@ -145,7 +159,7 @@ define dressup.cmenu.cbutton.spacing = -5
 ## Color Swatch ################################################################
 
 ## The outline width of the big color preview.
-define dressup.cmenu.swatch.outline_width = 2
+define dressup.cmenu.swatch.outline_width = 4
 
 ## The width and height of the big color preview.
 define dressup.cmenu.swatch.width = 100
